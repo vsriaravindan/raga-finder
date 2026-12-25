@@ -53,9 +53,15 @@ and holds the frame for ~1.7 s; the background script `scripts/capture_screensho
 until the test ends, so it cannot drive live screenshots.)
 The job fails on a test assertion, a non-zero `flutter test` exit, or a native crash line in logcat.
 
-> `flutter drive` with `test_driver/integration_test.dart` is kept in the repo for local use, but CI
-> does not use it: on the api 34 image its VM-service handshake dies with
-> `[Sentinel kind: Collected] from resume()` before the first test runs.
+> `flutter drive` is not used: on the api 34 image its VM-service handshake dies with
+> `[Sentinel kind: Collected] from resume()` before the first test runs. The flow is run with
+> `flutter test … -d emulator-5554` instead (the same way the studio's other Flutter apps do it).
+> The test step is wrapped in `timeout 420` so a stuck run fails within 7 minutes, and the job
+> always dumps `artifacts/activity.txt`, `artifacts/final-screen.png` and `artifacts/logcat.txt`.
+
+**Green run (2026-12-25):** https://github.com/vsriaravindan/raga-finder/actions/runs/51827291767 —
+all 25 screenshots were saved and reviewed; 1080×2400, no crash lines in logcat. A copy of the
+25 emulator screenshots is in `shots/e2e/`.
 
 Checkpoints (25 screenshots, numbered 01–25):
 

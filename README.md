@@ -13,8 +13,8 @@ It is not affiliated with ChordNatic and contains none of its code or assets.
 | Version | 1.0.0+1 |
 | APK (release, universal) | `/home/ubuntu/projects/raga-lens-1.0.0-release.apk` |
 | Unit / engine / widget tests | 60 passing (`flutter test test/`) |
-| E2E | GitHub Actions, Android api 34 emulator — see badge/run in the repo's Actions tab |
-| Screenshots | `shots/goldens/` (rendered from real widget tests) and CI artifacts |
+| E2E | GitHub Actions, Android api 34 emulator — green run: [51827291767](https://github.com/vsriaravindan/raga-finder/actions/runs/51827291767) |
+| Screenshots | `shots/goldens/` (widget-test renders) and `shots/e2e/` (25 real api 34 emulator captures) |
 
 ## What it does
 
@@ -165,12 +165,12 @@ assets/
   icon/app_icon_1024.png
 tool/golden/                     golden screenshot tests (not part of `test/`)
 integration_test/                Android e2e flow (flutter test on the emulator)
-test_driver/                     optional flutter drive driver (not used by CI)
 test/                            60 unit / engine / controller / widget tests
 tools/                           data builder, trainer, icon, fetch script, venv (git-ignored)
 research/                        downloaded sources, AI class list, ragas_report.txt
 docs/TESTING.md                  what each flow checks, how to add one
 shots/goldens/                   rendered screenshots of every screen (light + dark)
+shots/e2e/                       25 screenshots from the green api 34 emulator run
 ```
 
 ## Build, test, run
@@ -202,8 +202,12 @@ Run:
 - **No device is attached to this machine**; the Android emulator flow runs in GitHub Actions
   (`.github/workflows/android-e2e.yml`), which builds the APK, boots api 34, runs
   `integration_test/app_flows_test.dart` with `flutter test`, saves each of the 25 checkpoints
-  into `artifacts/screenshots/` (logcat marker + `adb screencap` watcher), pulls logcat and fails
-  on any assertion or native crash.
+  into `artifacts/screenshots/` (a tiny logcat bridge in `MainActivity` emits `SHOT:<name>`
+  markers; `scripts/capture_screenshots.sh` turns them into `adb exec-out screencap` captures),
+  pulls logcat and fails on any assertion or native crash.
+  Green run on 2026-12-25 (commit `5d742e2`):
+  https://github.com/vsriaravindan/raga-finder/actions/runs/51827291767 — the 25 real emulator
+  screenshots are kept in `shots/e2e/` and were opened and checked (1080×2400, no crash lines).
 
 The workflow runs on every push/PR and on demand:
 
