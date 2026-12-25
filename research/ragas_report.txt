@@ -1,0 +1,59 @@
+Wikipedia rows parsed: 979
+melakarta rows in Wikipedia table: 72
+Wikipedia ragas kept: 951
+scales taken from curated fixture (same-name janyas): 84
+ragas with no melakarta before fill: 0; after fill: 0
+same-name janyas compared with fixture: 87; identical scales: 86; differing: 1 ['Kambhoji']
+FINAL ragas: 951 (melakarta 72, janya/other 879)
+dropped rows: 23
+  DROP Srimati: invalid
+  DROP Bhimsen: invalid
+  DROP Bhakthirasa: invalid
+  DROP Poorvikavasanta: invalid
+  DROP Subhashini: invalid
+  DROP Poornalalita: duplicate name differs from first 'Poornalalita' entry
+  DROP Beethovanapriya: invalid
+  DROP Abheri: duplicate name differs from first 'Abheri' entry
+  DROP Chittaranjani: duplicate name differs from first 'Chittaranjani' entry
+  DROP Sutradhari: duplicate name differs from first 'Sutradhari' entry
+  DROP Gara: duplicate name differs from first 'Gara' entry
+  DROP Jaijaiwanti: invalid
+  DROP Karnataka Devagandhari: duplicate name differs from first 'Karnataka Devagandhari' entry
+  DROP Sahana: superseded by fixture-matching duplicate
+  DROP : invalid
+  DROP Shankara: invalid
+  DROP Mahathi: duplicate name differs from first 'Mahathi' entry
+  DROP Bhavani: duplicate name differs from first 'Bhavani' entry
+  DROP Vaishalini: invalid
+  DROP Suddha: duplicate name differs from first 'Suddha' entry
+  DROP Shivaranjani: duplicate name differs from first 'Shivaranjani' entry
+  DROP Kedar * *: invalid
+  DROP Shyam Kalyan: invalid
+duplicate display names: []
+spot checks:
+  kalyani: S R2 G3 M2 P D2 N3 S' | S' N3 D2 P M2 G3 R2 S | mela 65
+  dwijavanthi: S R2 M1 G3 M1 P D2 S' | S' N2 D2 P M1 G3 M1 R2 G2 R2 S N2 D2 N2 S | mela 28
+  nalinakanthi: S G3 R2 M1 P N3 S | S N3 P M1 G3 R2 S | mela 27
+  hamsanadam: S R2 M2 P D3 N3 S' | S R2 M2 P N3 S | mela 60
+  mohanam: S R2 G3 P D2 S' | S' D2 P G3 R2 S | mela 28
+  shankarabharanam: S R2 G3 M1 P D2 N3 S' | S' N3 D2 P M1 G3 R2 S | mela 29
+  kharaharapriya: S R2 G2 M1 P D2 N2 S' | S' N2 D2 P M1 G2 R2 S | mela 22
+  mayamalavagowla: S R1 G3 M1 P D1 N3 S' | S' N3 D1 P M1 G3 R1 S | mela 15
+  todi: S R1 G2 M1 P D1 N2 S' | S' N2 D1 P M1 G2 R1 S | mela 8
+  bhairavi: S R2 G2 M1 P D2 N2 S | S N2 D1 P M1 G2 R2 S | mela 20
+  kambhoji: S R2 G3 M1 P D2 S' | S' N2 D2 P M1 G3 R2 S | mela 28
+  abheri: S G2 M1 P N2 S | S N2 D2 P M1 G2 R2 S | mela 20
+  abhogi: S R2 G2 M1 D2 S | S D2 M1 G2 R2 S | mela 22
+  ahiri: S R1 S G3 M1 P D1 N2 S | S N2 D1 P M1 G3 R1 S | mela 8
+  amritavarshini: S G3 M2 P N3 S' | S' N3 P M2 G3 S | mela 66
+  andolika: S R2 M1 P N2 S' | S' N2 D2 M1 R2 S | mela 22
+  arabhi: S R2 M1 P D2 S | S N3 D2 P M1 G3 R2 S | mela 29
+  asaveri: S R1 M1 P D1 S | S N2 S P D1 M1 P R1 G2 R1 S | mela 8
+  atana: S R2 M1 P N3 S | S N3 D2 P M1 P G3 R2 S | mela 29
+  bageshri: S G2 M1 D2 N2 S | S N2 D2 M1 P D2 G2 M1 R2 S | mela 22
+  sahana: S R2 G3 M1 P M1 D2 N2 S | S N2 S D2 N2 D2 P M1 G3 M1 R2 G3 R2 S | mela 28
+  kanada: S R2 G2 M1 D2 N2 S' | S' N2 D2 P M1 G2 M1 R2 S | mela 22
+  hindolam: S G2 M1 D1 N2 S' | S' N2 D1 M1 G2 S | mela 20
+  khamas: S M1 G3 M1 P D2 N2 S | S N2 D2 P M1 G3 R2 S | mela 28
+odd names: []
+distinct melakarta parents: 72; missing numbers: []

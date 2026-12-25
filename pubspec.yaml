@@ -1,0 +1,41 @@
+name: raga_lens
+description: "RagaLens — on-device Carnatic raga recognition, scales and diatonic chord discovery."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  provider: ^6.1.2
+  record: ^7.2.0
+  path_provider: ^2.1.4
+  audioplayers: ^6.8.1
+  collection: ^1.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/ragas.json
+    - assets/data/model.json
+    - assets/fonts/OFL-CormorantGaramond.txt
+    - assets/fonts/OFL-Manrope.txt
+  fonts:
+    - family: Cormorant
+      fonts:
+        - asset: assets/fonts/CormorantGaramond.ttf
+        - asset: assets/fonts/CormorantGaramond-Italic.ttf
+          style: italic
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf
