@@ -20,8 +20,8 @@ import 'package:raga_lens/services/sound_player.dart';
 import 'package:raga_lens/state/app_settings.dart';
 
 /// End-to-end flow on a real Android emulator, driven by
-/// .github/workflows/android-e2e.yml. Every checkpoint takes a screenshot that
-/// the driver writes to artifacts/screenshots/.
+/// .github/workflows/android-e2e.yml with `flutter test`; every checkpoint prints
+/// a RAGALENS_SHOT marker that scripts/capture_screenshots.sh saves with screencap.
 ///
 /// The app is booted with in-memory preferences and a silent player so the run
 /// is deterministic and needs no microphone permission dialog; the recogniser
@@ -38,14 +38,24 @@ class _IdleMic implements MicSource {
 }
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('onboarding -> browse -> chords -> voicings -> scale -> AI -> analysis', (tester) async {
-    await binding.convertFlutterSurfaceToImage();
+    // Screenshots are captured on the host: the test prints a marker to logcat
+    // and holds the frame still while scripts/capture_screenshots.sh runs
+    // `adb exec-out screencap` for it. (`flutter test` is used instead of
+    // `flutter drive`, whose VM-service isolate handshake fails on current
+    // Android images with "Sentinel kind: Collected from resume()".)
+    Future<void> shotLive(String name) async {
+      // ignore: avoid_print
+      print('RAGALENS_SHOT:$name');
+      // Hold this frame for ~1.6 s so the host watcher can grab it.
+      await tester.pump(const Duration(milliseconds: 1600));
+    }
 
     Future<void> shot(String name) async {
       await tester.pumpAndSettle();
-      await binding.takeScreenshot(name);
+      await shotLive(name);
     }
 
     Future<void> tapKey(String key) async {
@@ -82,7 +92,7 @@ void main() {
     // 1. Onboarding ---------------------------------------------------------
     expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.text('Hear the raga.'), findsOneWidget);
-    await binding.takeScreenshot('01-onboarding-hear');
+    await shotLive('01-onboarding-hear');
     await tapKey('onboarding-next');
     await shot('02-onboarding-chords');
     await tapKey('onboarding-next');
@@ -203,7 +213,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
     expect(find.byType(ListenScreen), findsOneWidget);
     expect(find.text('Tap to listen'), findsOneWidget);
-    await binding.takeScreenshot('17-listen-idle');
+    await shotLive('17-listen-idle');
     await tester.tap(find.byKey(const Key('listen-demo')));
     // The demo runs the real on-device model over ~9 s of synthesised audio.
     for (var i = 0; i < 200 && find.byType(AnalysisScreen).evaluate().isEmpty; i++) {
@@ -247,7 +257,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byType(ListenScreen), findsOneWidget);
     expect(find.text('Tap to listen'), findsOneWidget);
-    await binding.takeScreenshot('22-listen-again');
+    await shotLive('22-listen-again');
     await tester.tap(find.byKey(const Key('listen-close')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));

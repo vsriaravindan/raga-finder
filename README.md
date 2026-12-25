@@ -164,7 +164,8 @@ assets/
   fonts/                         Cormorant Garamond + Manrope (+ OFL licences)
   icon/app_icon_1024.png
 tool/golden/                     golden screenshot tests (not part of `test/`)
-integration_test/                Android e2e flow (flutter drive)
+integration_test/                Android e2e flow (flutter test on the emulator)
+test_driver/                     optional flutter drive driver (not used by CI)
 test/                            60 unit / engine / controller / widget tests
 tools/                           data builder, trainer, icon, fetch script, venv (git-ignored)
 research/                        downloaded sources, AI class list, ragas_report.txt
@@ -200,8 +201,9 @@ Run:
   `/home/ubuntu/projects/raga-lens-1.0.0-release.apk`).
 - **No device is attached to this machine**; the Android emulator flow runs in GitHub Actions
   (`.github/workflows/android-e2e.yml`), which builds the APK, boots api 34, runs
-  `integration_test/app_flows_test.dart` through `flutter drive`, saves 23 screenshots into
-  `artifacts/screenshots/`, pulls logcat and fails on any assertion or native crash.
+  `integration_test/app_flows_test.dart` with `flutter test`, saves each of the 25 checkpoints
+  into `artifacts/screenshots/` (logcat marker + `adb screencap` watcher), pulls logcat and fails
+  on any assertion or native crash.
 
 The workflow runs on every push/PR and on demand:
 

@@ -81,7 +81,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-metrics
           disable-animations: true
           script: |
-            bash -c 'set +e; mkdir -p artifacts/screenshots; flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_flows_test.dart -d emulator-5554 2>&1 | tee artifacts/integration-test.txt; code=${PIPESTATUS[0]}; echo "flutter drive exit=$code" | tee -a artifacts/integration-test.txt; adb exec-out screencap -p > artifacts/final-screen.png; adb logcat -d > artifacts/logcat.txt; if grep -qE "FATAL EXCEPTION|Fatal signal|Process: app\.ragalens\.music.*died" artifacts/logcat.txt; then echo "app crash detected in logcat" | tee -a artifacts/integration-test.txt; code=1; fi; ls -la artifacts artifacts/screenshots >> artifacts/integration-test.txt; exit $code'
+            bash -c 'set +e; mkdir -p artifacts/screenshots; bash scripts/capture_screenshots.sh 1500 & watcher=$!; flutter test integration_test/app_flows_test.dart -d emulator-5554 2>&1 | tee artifacts/integration-test.txt; code=${PIPESTATUS[0]}; touch artifacts/.test-done; wait $watcher; echo "flutter test exit=$code" | tee -a artifacts/integration-test.txt; adb exec-out screencap -p > artifacts/final-screen.png; adb logcat -d > artifacts/logcat.txt; if grep -qE "FATAL EXCEPTION|Fatal signal|Process: app\.ragalens\.music.*died" artifacts/logcat.txt; then echo "app crash detected in logcat" | tee -a artifacts/integration-test.txt; code=1; fi; echo "screenshots: $(ls artifacts/screenshots | wc -l)" | tee -a artifacts/integration-test.txt; exit $code'
       - name: Dump emulator diagnostics on failure
         if: failure()
         run: |

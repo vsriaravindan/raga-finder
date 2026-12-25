@@ -8,7 +8,7 @@ Everything below runs on the studio's GitHub Actions rig
 | Job | What it runs | Time |
 | --- | --- | --- |
 | `unit` | `flutter analyze` + `flutter test test/` (60 tests) | ~2 min |
-| `e2e` | debug APK build, KVM emulator (api 34, pixel_6, x86_64), `flutter drive` flows, screenshots, logcat | ~10–15 min |
+| `e2e` | debug APK build, KVM emulator (api 34, pixel_6, x86_64), `flutter test integration_test/… -d emulator-5554`, host-side `adb screencap` watcher for screenshots, logcat | ~10–15 min |
 
 ## Local commands
 
@@ -45,11 +45,17 @@ pixel-exact rendering, and the goldens are reviewed by opening the images.
 
 ## End-to-end flow (`integration_test/app_flows_test.dart`)
 
-Run by `e2e` via `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_flows_test.dart -d emulator-5554`.
-The driver writes every `binding.takeScreenshot` checkpoint to `artifacts/screenshots/`.
-The job fails on a test assertion, a non-zero drive exit, or a native crash line in logcat.
+Run by `e2e` via `flutter test integration_test/app_flows_test.dart -d emulator-5554`. Each checkpoint
+prints `RAGALENS_SHOT:<name>` to logcat and holds the frame for ~1.6 s; the background script
+`scripts/capture_screenshots.sh` polls `adb logcat -t 400 -s flutter:I` and saves
+`adb exec-out screencap -p` to `artifacts/screenshots/<name>.png`.
+The job fails on a test assertion, a non-zero `flutter test` exit, or a native crash line in logcat.
 
-Checkpoints (23 screenshots):
+> `flutter drive` with `test_driver/integration_test.dart` is kept in the repo for local use, but CI
+> does not use it: on the api 34 image its VM-service handshake dies with
+> `[Sentinel kind: Collected] from resume()` before the first test runs.
+
+Checkpoints (25 screenshots, numbered 01–25):
 
 1. `01`–`03` onboarding slides → Home
 2. `04`–`05` Home (Raga of the Day, 951-raga list) and search
@@ -67,8 +73,8 @@ Artifacts uploaded always: `artifacts/screenshots/*.png`, `artifacts/integration
 
 1. Add a `testWidgets` block to `integration_test/app_flows_test.dart` (boot the app with
    `MemorySettingsStore`, `_IdleMic`, `SilentSoundPlayer` and the fixed clock, as in the existing one).
-2. Take a screenshot at each checkpoint with `binding.takeScreenshot('<nn-name>')` and remember the
-   Android view is 412×915 logical on a Pixel 6.
+2. Take a screenshot at each checkpoint with `await shot('<nn-name>')` (a `RAGALENS_SHOT` marker plus a
+   1.6 s hold) and remember the Android view is 412×915 logical on a Pixel 6.
 3. `await tester.ensureVisible(...)` / `scrollUntilVisible` before tapping anything below the fold.
 4. Never `pumpAndSettle()` while the Listen screen is the current route: its ripple repeats forever.
    Pump fixed durations instead.
