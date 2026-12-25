@@ -710,7 +710,12 @@ class _RagaInfoSheet extends StatelessWidget {
                 style: AppText.sans(context, size: 13, color: p.inkSoft, height: 1.55),
               ),
               const SizedBox(height: 16),
-              PillButton(label: 'Close', onTap: () => Navigator.of(context).pop(), expanded: true),
+              PillButton(
+                key: const Key('info-close'),
+                label: 'Close',
+                onTap: () => Navigator.of(context).pop(),
+                expanded: true,
+              ),
             ],
           ),
         ),

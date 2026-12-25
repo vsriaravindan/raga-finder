@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:raga_lens/app.dart';
-import 'package:raga_lens/core/widgets.dart';
 import 'package:raga_lens/domain/raga_repository.dart';
 import 'package:raga_lens/engine/raga_model.dart';
 import 'package:raga_lens/features/analysis/analysis_screen.dart';
@@ -53,22 +52,30 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1600));
     }
 
+    // A pumpAndSettle with a short, explicit timeout: the default is 10 minutes,
+    // which makes a stuck animation look like a hung CI job.
+    Future<void> settle() => tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 60),
+        );
+
     Future<void> shot(String name) async {
-      await tester.pumpAndSettle();
+      await settle();
       await shotLive(name);
     }
 
     Future<void> tapKey(String key) async {
       final f = find.byKey(Key(key));
       await tester.ensureVisible(f);
-      await tester.pumpAndSettle();
+      await settle();
       await tester.tap(f);
     }
 
     Future<void> scrollTo(Key scrollKey, Key targetKey, {double delta = 180}) async {
       final scrollable = find.descendant(of: find.byKey(scrollKey), matching: find.byType(Scrollable)).first;
       await tester.scrollUntilVisible(find.byKey(targetKey), delta, scrollable: scrollable);
-      await tester.pumpAndSettle();
+      await settle();
     }
 
     final repo = await RagaRepository.load();
@@ -87,7 +94,7 @@ void main() {
         clock: () => DateTime(2026, 12, 25),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle();
 
     // 1. Onboarding ---------------------------------------------------------
     expect(find.byType(OnboardingScreen), findsOneWidget);
@@ -98,7 +105,7 @@ void main() {
     await tapKey('onboarding-next');
     await shot('03-onboarding-browse');
     await tapKey('onboarding-next');
-    await tester.pumpAndSettle();
+    await settle();
 
     // 2. Home + search --------------------------------------------------------
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -106,106 +113,113 @@ void main() {
     expect(find.text('Search 951 ragas'), findsOneWidget);
     await shot('04-home');
     await tester.enterText(find.byKey(const Key('search-field')), 'nalinakanthi');
-    await tester.pumpAndSettle();
+    await settle();
     await shot('05-home-search');
 
     // 3. Raga detail: key change, filter, empty state -------------------------
     await tester.tap(find.byKey(const Key('raga-row-nalinakanthi')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(RagaDetailScreen), findsOneWidget);
     expect(find.text('13 chords'), findsOneWidget);
     await shot('06-detail-nalinakanthi');
     await scrollTo(const Key('detail-scroll'), const Key('cat-suspended'));
     await tester.tap(find.byKey(const Key('cat-suspended')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byKey(const Key('chord-sus2')), findsOneWidget);
     await shot('07-detail-suspended');
     await tester.tap(find.byKey(const Key('cat-sixth')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byKey(const Key('no-chords')), findsOneWidget);
     await shot('08-detail-empty-category');
     await tester.tap(find.byKey(const Key('cat-sixth')));
-    await tester.pumpAndSettle();
+    await settle();
     // change key to C through the key sheet
     await scrollTo(const Key('detail-scroll'), const Key('key-box'), delta: -300);
     await tester.tap(find.byKey(const Key('key-box')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('Choose Sa'), findsOneWidget);
     await shot('09-key-picker');
     await tester.tap(find.byKey(const Key('key-option-0')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(settings.keyPc, 0);
     await tester.tap(find.byKey(const Key('root-tab-0')));
-    await tester.pumpAndSettle();
+    await settle();
     await shot('10-detail-key-c');
+    // put the key back to D so Dwijavanthi below opens in the key the
+    // original screenshots use (D)
+    await scrollTo(const Key('detail-scroll'), const Key('key-box'), delta: -300);
+    await tester.tap(find.byKey(const Key('key-box')));
+    await settle();
+    await tester.tap(find.byKey(const Key('key-option-2')));
+    await settle();
+    expect(settings.keyPc, 2);
     // back to home
     await tester.tap(find.byKey(const Key('detail-back')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(HomeScreen), findsOneWidget);
 
     // 4. Dwijavanthi -> D7sus4 voicings (guitar + piano) ----------------------
     await tester.enterText(find.byKey(const Key('search-field')), 'dwijavanthi');
-    await tester.pumpAndSettle();
+    await settle();
     await tester.tap(find.byKey(const Key('raga-row-dwijavanthi')));
-    await tester.pumpAndSettle();
+    await settle();
     await scrollTo(const Key('detail-scroll'), const Key('cat-suspended'));
     await tester.tap(find.byKey(const Key('cat-suspended')));
-    await tester.pumpAndSettle();
+    await settle();
     await scrollTo(const Key('detail-scroll'), const Key('chord-7sus4'));
     await tester.tap(find.byKey(const Key('chord-7sus4')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(VoicingsScreen), findsOneWidget);
     expect(find.text('D7sus4'), findsOneWidget);
     expect(find.text('D – G – A – C'), findsOneWidget);
     expect(find.byKey(const Key('guitar-voicing-0')), findsOneWidget);
     await shot('11-voicings-guitar');
     await tapKey('instrument-piano');
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byKey(const Key('piano-voicing-0')), findsOneWidget);
     await shot('12-voicings-piano');
     await tapKey('voicings-back');
-    await tester.pumpAndSettle();
+    await settle();
 
     // 5. Scale map: fretboard, keyboard, tuning --------------------------------
     await scrollTo(const Key('detail-scroll'), const Key('open-guitar-scale'), delta: -300);
     await tester.tap(find.byKey(const Key('open-guitar-scale')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(ScaleMapScreen), findsOneWidget);
     await shot('13-scale-fretboard');
     await tapKey('scale-mode-piano');
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byKey(const Key('scale-keyboard')), findsOneWidget);
     await shot('14-scale-keyboard');
     await tapKey('scale-mode-guitar');
-    await tester.pumpAndSettle();
+    await settle();
     await tapKey('scale-tuning-chip');
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(TuningScreen), findsOneWidget);
     await shot('15-tuning');
     await tapKey('tuning-preset-seven');
-    await tester.pumpAndSettle();
+    await settle();
     expect(settings.tuning.stringCount, 7);
     await tapKey('tuning-back');
-    await tester.pumpAndSettle();
+    await settle();
     await tapKey('scale-back');
-    await tester.pumpAndSettle();
+    await settle();
     await tapKey('detail-back');
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(HomeScreen), findsOneWidget);
 
     // 6. Raga info sheet --------------------------------------------------------
     await tester.enterText(find.byKey(const Key('search-field')), 'mohanam');
-    await tester.pumpAndSettle();
+    await settle();
     await tester.tap(find.byKey(const Key('raga-row-mohanam')));
-    await tester.pumpAndSettle();
+    await settle();
     await tester.tap(find.byKey(const Key('detail-info')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.textContaining('Janya raga'), findsOneWidget);
     await shot('16-raga-info');
-    await tester.tap(find.widgetWithText(PillButton, 'Close').last);
-    await tester.pumpAndSettle();
+    await tapKey('info-close');
     await tester.tap(find.byKey(const Key('detail-back')));
-    await tester.pumpAndSettle();
+    await settle();
 
     // 7. Listen -> demo -> analysis ---------------------------------------------
     await tester.tap(find.byKey(const Key('home-listen')));
@@ -216,10 +230,16 @@ void main() {
     await shotLive('17-listen-idle');
     await tester.tap(find.byKey(const Key('listen-demo')));
     // The demo runs the real on-device model over ~9 s of synthesised audio.
-    for (var i = 0; i < 200 && find.byType(AnalysisScreen).evaluate().isEmpty; i++) {
+    for (var i = 0; i < 250 && find.byType(AnalysisScreen).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.pumpAndSettle();
+    if (find.byType(AnalysisScreen).evaluate().isEmpty) {
+      final status = find.byKey(const Key('listen-status')).evaluate().isNotEmpty
+          ? tester.widget<Text>(find.byKey(const Key('listen-status'))).data
+          : 'listen screen not found';
+      fail('Analysis screen did not open after the demo (listen status: $status)');
+    }
+    await settle();
     expect(find.byType(AnalysisScreen), findsOneWidget);
     expect(find.byKey(const Key('analysis-raga-name')), findsOneWidget);
     final ragaName = (tester.widget<Text>(find.byKey(const Key('analysis-raga-name'))).data ?? '');
@@ -229,9 +249,9 @@ void main() {
     await shot('18-analysis');
     final analysisScroll = find.descendant(of: find.byKey(const Key('analysis-scroll')), matching: find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.byKey(const Key('avarohana-chart')), 160, scrollable: analysisScroll);
-    await tester.pumpAndSettle();
+    await settle();
     await tester.drag(find.byKey(const Key('analysis-scroll')), const Offset(0, 230));
-    await tester.pumpAndSettle();
+    await settle();
     await shot('19-analysis-charts');
     await tester.tap(find.byKey(const Key('analysis-theme')));
     await tester.pump();
@@ -240,17 +260,17 @@ void main() {
     await tester.tap(find.byKey(const Key('analysis-theme')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await settle();
 
     // Open the recognised raga with the detected key, then come back.
     await tester.scrollUntilVisible(find.byKey(const Key('open-raga')), 200, scrollable: analysisScroll);
-    await tester.pumpAndSettle();
+    await settle();
     await tester.tap(find.byKey(const Key('open-raga')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(RagaDetailScreen), findsOneWidget);
     await shot('21-recognised-raga-detail');
     await tester.tap(find.byKey(const Key('detail-back')));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(AnalysisScreen), findsOneWidget);
     await tester.tap(find.byKey(const Key('analysis-back')));
     await tester.pump();
@@ -265,32 +285,29 @@ void main() {
     // 8. About sheet + appearance -------------------------------------------------
     expect(find.byType(HomeScreen), findsOneWidget);
     await tester.tap(find.byTooltip('About RagaLens'));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.textContaining('No account, no ads, no tracking'), findsOneWidget);
     await shot('23-about');
     await tester.tap(find.byKey(const Key('theme-dark')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await settle();
     expect(settings.themeMode, ThemeMode.dark);
     await shot('24-about-dark');
     await tapKey('theme-light');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await settle();
     expect(settings.themeMode, ThemeMode.light);
     // close the sheet
-    final scrollable = find.descendant(of: find.byType(SingleChildScrollView).last, matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.widgetWithText(PillButton, 'Close'), 200, scrollable: scrollable);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(PillButton, 'Close').last);
-    await tester.pumpAndSettle();
+    await tapKey('about-close');
+    await settle();
     expect(find.byType(HomeScreen), findsOneWidget);
 
     // 9. Preferences persisted to the store (on device this is a JSON file) -------
     final saved = await store.read();
     expect(saved['onboardingDone'], isTrue);
-    expect(saved['keyPc'], 0);
+    expect(saved['keyPc'], 2);
     expect(saved['tuningId'], 'seven');
     await shot('25-home-after-flow');
     // ignore: avoid_print

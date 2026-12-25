@@ -112,7 +112,12 @@ class AboutSheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: PillButton(label: 'Close', onTap: () => Navigator.of(context).pop(), expanded: true),
+                    child: PillButton(
+                      key: const Key('about-close'),
+                      label: 'Close',
+                      onTap: () => Navigator.of(context).pop(),
+                      expanded: true,
+                    ),
                   ),
                 ],
               ),
