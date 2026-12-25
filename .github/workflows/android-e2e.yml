@@ -83,10 +83,8 @@ jobs:
           script: |
             mkdir -p artifacts/screenshots
             set +e
-            flutter drive \
-              --driver=test_driver/integration_test.dart \
-              --target=integration_test/app_flows_test.dart \
-              -d emulator-5554 2>&1 | tee artifacts/integration-test.txt
+            # Keep this on one line: GitHub runs `script` through `sh -c` with newlines collapsed.
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_flows_test.dart -d emulator-5554 2>&1 | tee artifacts/integration-test.txt
             code=${PIPESTATUS[0]}
             echo "exit=$code" | tee -a artifacts/integration-test.txt
             adb exec-out screencap -p > artifacts/final-screen.png || true
