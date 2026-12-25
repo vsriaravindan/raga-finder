@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:raga_lens/app.dart';
+import 'package:raga_lens/core/theme.dart';
 import 'package:raga_lens/core/widgets.dart';
 import 'package:raga_lens/features/analysis/analysis_screen.dart';
 import 'package:raga_lens/features/about/about_sheet.dart';
@@ -11,7 +16,12 @@ import 'package:raga_lens/features/raga_detail/raga_detail_screen.dart';
 import 'package:raga_lens/features/scale_map/scale_map_screen.dart';
 import 'package:raga_lens/features/tuning/tuning_screen.dart';
 import 'package:raga_lens/features/voicings/voicings_screen.dart';
+import 'package:raga_lens/domain/raga_repository.dart';
+import 'package:raga_lens/engine/demo_synth.dart';
+import 'package:raga_lens/engine/raga_detector.dart';
+import 'package:raga_lens/services/mic_source.dart';
 import 'package:raga_lens/services/sound_player.dart';
+import 'package:raga_lens/state/recognition_controller.dart';
 import 'package:raga_lens/state/app_settings.dart';
 
 import 'helpers.dart';
@@ -389,4 +399,66 @@ void main() {
     expect(find.byType(RagaDetailScreen), findsOneWidget);
     expect(find.text(today.name as String), findsWidgets);
   });
+
+  testWidgets('listen screen never overflows on short viewports while live results show', (tester) async {
+    usePhoneView(tester);
+    final repo = testRepository();
+    final model = testModel();
+    final detector = RagaDetector(model: model, catalog: repo);
+    final settings = AppSettings(store: MemorySettingsStore({'onboardingDone': true, 'themeMode': 'light'}));
+    await settings.load();
+    final mic = _SyncMic();
+    final controller = RecognitionController(detector: detector, mic: mic);
+    addTearDown(controller.dispose);
+    addTearDown(mic.dispose);
+    await controller.startListening();
+    final pcm = RagaDemoSynth.synthesizePcm16(repo.byId('kalyani')!, 2);
+    for (var off = 0; off + 3200 <= 16000 * 7 && off + 3200 <= pcm.length; off += 3200) {
+      mic.emit(Int16List.sublistView(pcm, off, off + 3200));
+    }
+    expect(controller.live, isNotNull);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<RagaRepository>.value(value: repo),
+          Provider<RagaDetector>.value(value: detector),
+          ChangeNotifierProvider<AppSettings>.value(value: settings),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(Brightness.light),
+          home: ListenScreen(controller: controller, mic: mic, soundPlayerFactory: SilentSoundPlayer.new),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('live-top-raga')), findsOneWidget);
+    // A small phone, then an even shorter viewport (as when the keyboard slides in).
+    for (final size in [const Size(720, 1120), const Size(720, 760)]) {
+      tester.view.physicalSize = size;
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull, reason: 'overflow at logical ${size.width / 2}x${size.height / 2}');
+      expect(find.byKey(const Key('listen-mic')), findsOneWidget);
+      expect(find.byKey(const Key('live-top-raga')), findsOneWidget);
+    }
+  });
+}
+
+class _SyncMic implements MicSource {
+  final StreamController<Int16List> _c = StreamController<Int16List>(sync: true);
+  void emit(Int16List d) => _c.add(d);
+  @override
+  Future<bool> hasPermission() async => true;
+  @override
+  Future<Stream<Int16List>> start() async => _c.stream;
+  @override
+  Future<void> stop() async {}
+  @override
+  Future<void> dispose() async {
+    if (_c.hasListener) {
+      await _c.close();
+    } else {
+      unawaited(_c.close());
+    }
+  }
 }

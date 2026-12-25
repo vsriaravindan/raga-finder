@@ -7,7 +7,7 @@ Everything below runs on the studio's GitHub Actions rig
 
 | Job | What it runs | Time |
 | --- | --- | --- |
-| `unit` | `flutter analyze` + `flutter test test/` (60 tests) | ~2 min |
+| `unit` | `flutter analyze` + `flutter test test/` (61 tests) | ~2 min |
 | `e2e` | debug APK build, KVM emulator (api 34, pixel_6, x86_64), `flutter test integration_test/… -d emulator-5554`, host-side `adb screencap` watcher for screenshots, logcat | ~10–15 min |
 
 ## Local commands
@@ -19,7 +19,7 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 
 flutter pub get
 flutter analyze
-flutter test test/                      # 60 unit / engine / controller / widget tests
+flutter test test/                      # 61 unit / engine / controller / widget tests
 flutter build apk --debug
 flutter build apk --release
 ```
@@ -41,7 +41,7 @@ pixel-exact rendering, and the goldens are reviewed by opening the images.
 | `engine_test.dart` | FFT round trip, autocorrelation lag, YIN pitch tracking 82–880 Hz, silence rejection, demo synth, model shape (152→…→200) & softmax, Kalyani recognition in five keys, clean recognition of Nalinakanthi/Hamsanadam/Mohanam/Todi/Bhairavi, silence/short blip rejection, 30 s cap, 13-column directional features, chunked input, WAV header, ToneSynth |
 | `engine_accuracy_test.dart` | synthesises all 200 model ragas in varying keys and pushes them through the real pipeline; guards top-1 ≥ 132/200, top-3 ≥ 178/200, tonic ≥ 190/200 (currently 140 / 186 / 199) |
 | `recognition_controller_test.dart` | demo & microphone paths with a fake mic, live snapshots, auto-stop at 30 s, denied permission, stream error, silent audio error, reset/cancel |
-| `widget_test.dart` | onboarding (next/skip/persist), home + search + aliases + empty state, detail (key picker, root tabs, category filters, empty category, info sheet), voicings (guitar → piano, 7-string preset, custom tuning add/edit/apply/reset), scale map (fretboard/keyboard/tuning), full listen → demo → analysis → open raga → listen again flow, theme persistence, about sheet + replay intro, Raga of the Day card |
+| `widget_test.dart` | onboarding (next/skip/persist), home + search + aliases + empty state, detail (key picker, root tabs, category filters, empty category, info sheet), voicings (guitar → piano, 7-string preset, custom tuning add/edit/apply/reset), scale map (fretboard/keyboard/tuning), full listen → demo → analysis → open raga → listen again flow, theme persistence, about sheet + replay intro, Raga of the Day card, Listen-screen overflow regression on small/short viewports (360×560 and 360×380 with live results) |
 
 ## End-to-end flow (`integration_test/app_flows_test.dart`)
 

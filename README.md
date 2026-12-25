@@ -12,7 +12,7 @@ It is not affiliated with ChordNatic and contains none of its code or assets.
 | Package | `app.ragalens.music` |
 | Version | 1.0.0+1 |
 | APK (release, universal) | `/home/ubuntu/projects/raga-lens-1.0.0-release.apk` |
-| Unit / engine / widget tests | 60 passing (`flutter test test/`) |
+| Unit / engine / widget tests | 61 passing (`flutter test test/`) |
 | E2E | GitHub Actions, Android api 34 emulator — green run: [51827291767](https://github.com/vsriaravindan/raga-finder/actions/runs/51827291767) |
 | Screenshots | `shots/goldens/` (widget-test renders) and `shots/e2e/` (25 real api 34 emulator captures) |
 
@@ -188,7 +188,7 @@ From `/home/ubuntu/projects/raga-finder`:
 ```bash
 flutter pub get
 flutter analyze                         # no issues
-flutter test test/                      # 60 tests, ~45 s (includes the 200-raga accuracy guard)
+flutter test test/                      # 61 tests, ~45 s (includes the 200-raga accuracy guard)
 flutter test --update-goldens tool/golden/goldens_test.dart   # re-render shots/goldens/*.png
 flutter build apk --debug               # debug APK
 flutter build apk --release             # release APK (debug-signed; no keystore is committed)
