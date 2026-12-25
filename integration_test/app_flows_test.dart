@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,11 +46,20 @@ void main() {
     // `adb exec-out screencap` for it. (`flutter test` is used instead of
     // `flutter drive`, whose VM-service isolate handshake fails on current
     // Android images with "Sentinel kind: Collected from resume()".)
+    const e2eChannel = MethodChannel('ragalens/e2e');
     Future<void> shotLive(String name) async {
-      // ignore: avoid_print
-      print('RAGALENS_SHOT:$name');
-      // Hold this frame for ~1.6 s so the host watcher can grab it.
-      await tester.pump(const Duration(milliseconds: 1600));
+      // Log straight to logcat through the small bridge in MainActivity: the
+      // integration_test binding buffers print() until the test finishes, so
+      // print() markers are not visible to the host watcher in real time.
+      try {
+        await e2eChannel.invokeMethod<void>('log', 'SHOT:$name');
+      } catch (_) {
+        // Not on Android (widget-test tooling): fall back to stdout.
+        // ignore: avoid_print
+        print('RAGALENS_SHOT:$name');
+      }
+      // Hold this frame for ~1.7 s so the host watcher can grab it.
+      await tester.pump(const Duration(milliseconds: 1700));
     }
 
     // A pumpAndSettle with a short, explicit timeout: the default is 10 minutes,
@@ -70,6 +80,7 @@ void main() {
       await tester.ensureVisible(f);
       await settle();
       await tester.tap(f);
+      await settle();
     }
 
     Future<void> scrollTo(Key scrollKey, Key targetKey, {double delta = 180}) async {
@@ -274,13 +285,13 @@ void main() {
     expect(find.byType(AnalysisScreen), findsOneWidget);
     await tester.tap(find.byKey(const Key('analysis-back')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(ListenScreen), findsOneWidget);
     expect(find.text('Tap to listen'), findsOneWidget);
     await shotLive('22-listen-again');
     await tester.tap(find.byKey(const Key('listen-close')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 1100));
 
     // 8. About sheet + appearance -------------------------------------------------
     expect(find.byType(HomeScreen), findsOneWidget);

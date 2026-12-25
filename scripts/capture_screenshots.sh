@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Saves one emulator screenshot per RAGALENS_SHOT:<name> marker printed by the
-# integration test. Run this in the background before `flutter test`, then
+# Saves one emulator screenshot per 'SHOT:<name>' logcat line written by the
+# integration test (tag RAGALENS, see MainActivity's ragalens/e2e channel). Run this in the background before `flutter test`, then
 # `touch artifacts/.test-done` when the test ends to stop the loop.
 #
 #   bash scripts/capture_screenshots.sh [timeout-seconds]
@@ -14,7 +14,7 @@ deadline=$(( $(date +%s) + timeout ))
 seen=" "
 while [ "$(date +%s)" -lt "$deadline" ]; do
   if [ -f "$done_file" ]; then break; fi
-  names=$(adb logcat -d -t 400 -s flutter:I 2>/dev/null | grep -o 'RAGALENS_SHOT:[A-Za-z0-9._-]*' | sed 's/RAGALENS_SHOT://' | awk '!s[$0]++')
+  names=$(adb logcat -d -t 600 -s RAGALENS:I 2>/dev/null | grep -o 'SHOT:[A-Za-z0-9._-]*' | sed 's/SHOT://' | awk '!s[$0]++')
   for n in $names; do
     case "$seen" in *" $n "*) continue ;; esac
     seen="$seen$n "

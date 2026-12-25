@@ -46,9 +46,11 @@ pixel-exact rendering, and the goldens are reviewed by opening the images.
 ## End-to-end flow (`integration_test/app_flows_test.dart`)
 
 Run by `e2e` via `flutter test integration_test/app_flows_test.dart -d emulator-5554`. Each checkpoint
-prints `RAGALENS_SHOT:<name>` to logcat and holds the frame for ~1.6 s; the background script
-`scripts/capture_screenshots.sh` polls `adb logcat -t 400 -s flutter:I` and saves
-`adb exec-out screencap -p` to `artifacts/screenshots/<name>.png`.
+calls the tiny log bridge in `MainActivity` (`ragalens/e2e` → `Log.i("RAGALENS", "SHOT:<name>")`)
+and holds the frame for ~1.7 s; the background script `scripts/capture_screenshots.sh` polls
+`adb logcat -t 600 -s RAGALENS:I` and saves `adb exec-out screencap -p` to
+`artifacts/screenshots/<name>.png`. (Plain `print()` from a test is buffered by integration_test
+until the test ends, so it cannot drive live screenshots.)
 The job fails on a test assertion, a non-zero `flutter test` exit, or a native crash line in logcat.
 
 > `flutter drive` with `test_driver/integration_test.dart` is kept in the repo for local use, but CI
@@ -73,8 +75,8 @@ Artifacts uploaded always: `artifacts/screenshots/*.png`, `artifacts/integration
 
 1. Add a `testWidgets` block to `integration_test/app_flows_test.dart` (boot the app with
    `MemorySettingsStore`, `_IdleMic`, `SilentSoundPlayer` and the fixed clock, as in the existing one).
-2. Take a screenshot at each checkpoint with `await shot('<nn-name>')` (a `RAGALENS_SHOT` marker plus a
-   1.6 s hold) and remember the Android view is 412×915 logical on a Pixel 6.
+2. Take a screenshot at each checkpoint with `await shot('<nn-name>')` (a `SHOT:` logcat marker plus a
+   1.7 s hold) and remember the Android view is 412×915 logical on a Pixel 6.
 3. `await tester.ensureVisible(...)` / `scrollUntilVisible` before tapping anything below the fold.
 4. Never `pumpAndSettle()` while the Listen screen is the current route: its ripple repeats forever.
    Pump fixed durations instead.
