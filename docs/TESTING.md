@@ -45,7 +45,8 @@ pixel-exact rendering, and the goldens are reviewed by opening the images.
 
 ## End-to-end flow (`integration_test/app_flows_test.dart`)
 
-Run by `e2e` via `flutter test integration_test/app_flows_test.dart -d emulator-5554`. Each checkpoint
+Run by `e2e` via `flutter test integration_test/app_flows_test.dart -d emulator-5554` (up to three attempts
+on a tool timeout, see above). Each checkpoint
 calls the tiny log bridge in `MainActivity` (`ragalens/e2e` → `Log.i("RAGALENS", "SHOT:<name>")`)
 and holds the frame for ~1.7 s; the background script `scripts/capture_screenshots.sh` polls
 `adb logcat -d -s RAGALENS:I` (tag-filtered, no line limit, so markers cannot scroll out) and
@@ -57,8 +58,15 @@ The job fails on a test assertion, a non-zero `flutter test` exit, or a native c
 > `flutter drive` is not used: on the api 34 image its VM-service handshake dies with
 > `[Sentinel kind: Collected] from resume()` before the first test runs. The flow is run with
 > `flutter test … -d emulator-5554` instead (the same way the studio's other Flutter apps do it).
-> The test step is wrapped in `timeout 420` so a stuck run fails within 7 minutes, and the job
-> always dumps `artifacts/activity.txt`, `artifacts/final-screen.png` and `artifacts/logcat.txt`.
+>
+> **Robustness on hosted runners:** the Flutter tool occasionally stalls while connecting to the
+> test isolate on the emulator (nothing is printed and the test never starts). The step therefore
+> tries up to **3 attempts**; each attempt clears logcat, restarts the screenshot watcher and runs
+> `timeout -k 10 330 flutter test …` with output appended to `artifacts/integration-test.txt`.
+> Only a timeout (exit 124/137) is retried — an assertion failure or a crash exits immediately.
+> After the loop the job always dumps `artifacts/activity.txt`, `artifacts/final-screen.png`,
+> `artifacts/logcat.txt` and the last 50 log lines, then fails if the last exit code was non-zero
+> or logcat contains a native crash line. A green run shows `=== attempt 1 exit=0 ... ===`.
 
 **Green run (2026-12-25):** https://github.com/vsriaravindan/raga-finder/actions/runs/51827291767 —
 all 25 screenshots were saved and reviewed; 1080×2400, no crash lines in logcat. A copy of the
