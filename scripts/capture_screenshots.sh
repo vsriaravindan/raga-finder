@@ -14,7 +14,10 @@ deadline=$(( $(date +%s) + timeout ))
 seen=" "
 while [ "$(date +%s)" -lt "$deadline" ]; do
   if [ -f "$done_file" ]; then break; fi
-  names=$(adb logcat -d -t 600 -s RAGALENS:I 2>/dev/null | grep -o 'SHOT:[A-Za-z0-9._-]*' | sed 's/SHOT://' | awk '!s[$0]++')
+  # No -t here: it would cut the last N lines of the whole busy emulator log
+  # before tag filtering, and markers can scroll out between polls. The
+  # RAGALENS tag filter keeps this output to our own ~25 lines.
+  names=$(adb logcat -d -s RAGALENS:I 2>/dev/null | grep -o 'SHOT:[A-Za-z0-9._-]*' | sed 's/SHOT://' | awk '!s[$0]++')
   for n in $names; do
     case "$seen" in *" $n "*) continue ;; esac
     seen="$seen$n "

@@ -48,7 +48,8 @@ pixel-exact rendering, and the goldens are reviewed by opening the images.
 Run by `e2e` via `flutter test integration_test/app_flows_test.dart -d emulator-5554`. Each checkpoint
 calls the tiny log bridge in `MainActivity` (`ragalens/e2e` → `Log.i("RAGALENS", "SHOT:<name>")`)
 and holds the frame for ~1.7 s; the background script `scripts/capture_screenshots.sh` polls
-`adb logcat -t 600 -s RAGALENS:I` and saves `adb exec-out screencap -p` to
+`adb logcat -d -s RAGALENS:I` (tag-filtered, no line limit, so markers cannot scroll out) and
+saves `adb exec-out screencap -p` to
 `artifacts/screenshots/<name>.png`. (Plain `print()` from a test is buffered by integration_test
 until the test ends, so it cannot drive live screenshots.)
 The job fails on a test assertion, a non-zero `flutter test` exit, or a native crash line in logcat.
