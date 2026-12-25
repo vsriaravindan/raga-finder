@@ -19,7 +19,7 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
     case "$seen" in *" $n "*) continue ;; esac
     seen="$seen$n "
     adb exec-out screencap -p > "$out/$n.png" 2>/dev/null || true
-    echo "captured screenshot $n"
+    echo "$(date -u +%H:%M:%S) captured screenshot $n"
   done
   sleep 0.25
 done
