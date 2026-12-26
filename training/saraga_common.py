@@ -13,6 +13,7 @@ import difflib
 import json
 import os
 import re
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -45,14 +46,25 @@ MANUAL_ALIASES = {
     "thilang": "tilang",
     "natakuranji": "nattaikurinji",
     "yadhukulakamboji": "yadukulakambhoji",
+    "riti gaula": "reethigowla",
+    "kamavardani": "panthuvarali",
+    "dhanashri": "dhanashree",
+    "vagadeeswari": "vageeshwari",
+    "senchurutti": "chenjurutti",
+    "surati": "surutti",
 }
 
 # Rows in our 13-column directional representation (S..N3, S').
 POSITION_LABELS = ["S", "R1", "R2/G1", "R3/G2", "G3", "M1", "M2", "P", "D1", "D2/N1", "D3/N2", "N3", "S'"]
 
 
+def _fold(s: str) -> str:
+    """Fold IAST diacritics (Kamās -> kamas, Tōḍi -> todi, ṁ -> m) to ASCII."""
+    return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+
+
 def _norm(s: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+    return re.sub(r"[^a-z0-9]", "", _fold(s))
 
 
 class RagaMap:
@@ -65,6 +77,7 @@ class RagaMap:
         for r in self.ragas:
             for n in [r["id"], r["name"]] + list(r.get("aliases") or []):
                 self.by_norm.setdefault(_norm(n), r["id"])
+        self.alias_norm = {_norm(k): v for k, v in MANUAL_ALIASES.items() if v in self.valid_ids}
 
     def map(self, raw: str | None) -> str | None:
         raw = (raw or "").strip()
@@ -74,6 +87,8 @@ class RagaMap:
         if low in MANUAL_ALIASES and MANUAL_ALIASES[low] in self.valid_ids:
             return MANUAL_ALIASES[low]
         k = _norm(raw)
+        if k in self.alias_norm:
+            return self.alias_norm[k]
         if k in self.by_norm:
             return self.by_norm[k]
         # Only fuzzy-match longer names, to avoid mapping short names (sama, sri) wrongly.
