@@ -113,12 +113,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dest", default="/content/data/saraga_partial")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--kinds", choices=["all", "pitch"], default="all",
+                    help="all = mix mp3 + pitch + tonic + metadata (5.14 GB); pitch = pitch + tonic + metadata only (0.17 GB, enough for Experiment 1)")
     a = ap.parse_args()
     dest = Path(a.dest)
     dest.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     entries = read_central_directory()
     todo = [e for e in entries if wanted(e["name"])]
+    if a.kinds == "pitch":
+        todo = [e for e in todo if e["name"].lower().endswith((".pitch.txt", ".ctonic.txt", ".json"))]
     total_c = sum(e["csize"] for e in todo)
     print(f"zip members: {len(entries)}; needed: {len(todo)} ({total_c / 1e9:.2f} GB compressed) -> {dest}", flush=True)
 
