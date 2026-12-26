@@ -160,7 +160,8 @@ def build_torch(device):
             # mask tokens get learned vectors plus the positional embedding of the patch they predict.
             B = ctx.shape[0]
             b = torch.arange(B, device=ctx.device)[:, None]
-            m = self.mask.expand(B, -1, -1)[b, tgt_idx] + pos[:, tgt_idx]
+            pos_full = pos.expand(B, -1, -1)
+            m = self.mask.expand(B, -1, -1)[b, tgt_idx] + pos_full[b, tgt_idx]
             z = self.norm(self.enc(torch.cat([ctx, m], dim=1)))
             return self.out(z[:, ctx.shape[1] :])
 
