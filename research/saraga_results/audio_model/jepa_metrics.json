@@ -1,0 +1,69 @@
+{
+ "tracks_pretrain": 113,
+ "classes": 91,
+ "split": {
+  "train_tracks": 97,
+  "val_tracks": 47,
+  "test_tracks": 30,
+  "val_concerts": [
+   "Cherthala Ranganatha Sharma at Arkay by Cherthala Ranganatha Sharma",
+   "Live at Kamarajar Hall by Sanjay Subrahmanyan",
+   "Sanjay at Sastri Hall by Sanjay Subrahmanyan",
+   "Vignesh Ishwar at Nada Inbam by Vignesh Ishwar"
+  ],
+  "test_concerts": [
+   "Dr S Sundar at Arkay by S Sundar",
+   "Live at Vani Mahal by Sanjay Subrahmanyan",
+   "Srividya Janakiraman at Arkay by Srividya Janakiraman"
+  ]
+ },
+ "pretrain_steps": 1500,
+ "pretrain_seconds": 95.1,
+ "jepa_pretrained": {
+  "val": {
+   "tracks": 47,
+   "track_top1": 0.0425531914893617,
+   "track_top3": 0.0851063829787234,
+   "tracks_seen_in_train": 26,
+   "track_top1_seen": 0.07692307692307693
+  },
+  "test": {
+   "tracks": 30,
+   "track_top1": 0.0,
+   "track_top3": 0.06666666666666667,
+   "tracks_seen_in_train": 20,
+   "track_top1_seen": 0.0
+  },
+  "test_seen": {
+   "tracks": 20,
+   "track_top1": 0.0,
+   "track_top3": 0.1,
+   "tracks_seen_in_train": 20,
+   "track_top1_seen": 0.0
+  }
+ },
+ "from_scratch": {
+  "val": {
+   "tracks": 47,
+   "track_top1": 0.06382978723404255,
+   "track_top3": 0.1276595744680851,
+   "tracks_seen_in_train": 26,
+   "track_top1_seen": 0.11538461538461539
+  },
+  "test": {
+   "tracks": 30,
+   "track_top1": 0.03333333333333333,
+   "track_top3": 0.03333333333333333,
+   "tracks_seen_in_train": 20,
+   "track_top1_seen": 0.05
+  },
+  "test_seen": {
+   "tracks": 20,
+   "track_top1": 0.05,
+   "track_top3": 0.05,
+   "tracks_seen_in_train": 20,
+   "track_top1_seen": 0.05
+  }
+ },
+ "note": "Track-level accuracy: mean softmax over up to 24 windows per track; test concerts never seen in pretraining or fine-tuning."
+}

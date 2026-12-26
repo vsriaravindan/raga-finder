@@ -145,6 +145,33 @@ tools/.venv/bin/python tools/make_icon.py                     # redraws the laun
 
 Python tooling uses `tools/.venv` (numpy, pillow); it is not needed to build the app.
 
+## Real-data training on Saraga (research)
+
+`training/` holds the scripts and Colab notebook used to train on real Carnatic recordings from
+Saraga 1.5 Carnatic (CC BY-NC-SA 4.0 — any derived model is non-commercial):
+
+- `training/fetch_saraga_partial.py` — fetches only the 5.14 GB needed from the 14.4 GB Zenodo zip
+  (concert mix, pitch tracks, tonics, metadata; skips 9.1 GB of multitrack stems).
+- `training/prepare_saraga.py` — indexes 249 tracks and maps raga names (diacritic-folded) to the
+  RagaLens catalogue: 174 tracks, 91 ragas.
+- `training/train_pitch_model.py` — 152-feature MLP experiments on concert-held-out splits.
+- `training/train_audio_jepa.py` — I-JEPA-style self-supervised ViT on tonic-aligned spectrograms.
+- `training/ragalens_colab.ipynb` (also `saraga_train_colab.ipynb`) — Colab T4 driver; results are
+  packaged by `training/export_results.py`.
+
+Headline numbers (details, caveats and negative result in
+[`research/SARAGA-TRAINING.md`](research/SARAGA-TRAINING.md), raw metrics and models in
+`research/saraga_results/`):
+
+| model | Saraga test tracks top-1 | notes |
+|---|---|---|
+| shipped synthetic model | 11.8% | zero-shot |
+| shipped model fine-tuned on Saraga | 41.2% | synthetic val drops 80.3% → 65.0%, not shipped |
+| Saraga-only 91-class model | 36.7% | 55.0% on seen ragas |
+| I-JEPA pretrained ViT vs from scratch | 0.0% vs 3.3% | both ≈ chance (91 classes) |
+
+The shipped `assets/data/model.json` is unchanged.
+
 ## Project layout
 
 ```
@@ -167,7 +194,9 @@ tool/golden/                     golden screenshot tests (not part of `test/`)
 integration_test/                Android e2e flow (flutter test on the emulator)
 test/                            60 unit / engine / controller / widget tests
 tools/                           data builder, trainer, icon, fetch script, venv (git-ignored)
-research/                        downloaded sources, AI class list, ragas_report.txt
+research/                        downloaded sources, AI class list, ragas_report.txt,
+                                 SARAGA-TRAINING.md, saraga_results/
+training/                        Saraga real-data training scripts + Colab notebook
 docs/TESTING.md                  what each flow checks, how to add one
 shots/goldens/                   rendered screenshots of every screen (light + dark)
 shots/e2e/                       25 screenshots from the green api 34 emulator run

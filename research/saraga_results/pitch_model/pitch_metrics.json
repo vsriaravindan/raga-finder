@@ -1,0 +1,76 @@
+{
+ "chunks": 1773,
+ "classes": 91,
+ "split": {
+  "train": 1000,
+  "val": 464,
+  "test": 309,
+  "val_concerts": [
+   "Cherthala Ranganatha Sharma at Arkay by Cherthala Ranganatha Sharma",
+   "Live at Kamarajar Hall by Sanjay Subrahmanyan",
+   "Sanjay at Sastri Hall by Sanjay Subrahmanyan",
+   "Vignesh Ishwar at Nada Inbam by Vignesh Ishwar"
+  ],
+  "test_concerts": [
+   "Dr S Sundar at Arkay by S Sundar",
+   "Live at Vani Mahal by Sanjay Subrahmanyan",
+   "Srividya Janakiraman at Arkay by Srividya Janakiraman"
+  ]
+ },
+ "real_pitch_model": {
+  "classes": 91,
+  "test_chunks": 309,
+  "test_top1": 0.1715210355987055,
+  "test_top3": 0.30097087378640774,
+  "test_top1_seen_classes": 0.2717948717948718,
+  "test_top3_seen_classes": 0.47692307692307695,
+  "test_tracks": 30,
+  "test_track_top1": 0.36666666666666664,
+  "test_track_top3": 0.4666666666666667,
+  "test_track_top1_seen_classes": 0.55,
+  "val_top1": 0.1724137931034483,
+  "val_concerts": [
+   "Cherthala Ranganatha Sharma at Arkay by Cherthala Ranganatha Sharma",
+   "Live at Kamarajar Hall by Sanjay Subrahmanyan",
+   "Sanjay at Sastri Hall by Sanjay Subrahmanyan",
+   "Vignesh Ishwar at Nada Inbam by Vignesh Ishwar"
+  ],
+  "test_concerts": [
+   "Dr S Sundar at Arkay by S Sundar",
+   "Live at Vani Mahal by Sanjay Subrahmanyan",
+   "Srividya Janakiraman at Arkay by Srividya Janakiraman"
+  ]
+ },
+ "shipped_before": {
+  "all": {
+   "n": 203,
+   "top1": 0.09359605911330049,
+   "top3": 0.19704433497536947,
+   "track_top1": 0.11764705882352941,
+   "track_top3": 0.29411764705882354
+  },
+  "seen": {
+   "n": 154,
+   "top1": 0.09740259740259741,
+   "top3": 0.21428571428571427,
+   "track_top1": 0.07692307692307693,
+   "track_top3": 0.3076923076923077
+  }
+ },
+ "shipped_finetuned": {
+  "all": {
+   "n": 203,
+   "top1": 0.270935960591133,
+   "top3": 0.4039408866995074,
+   "track_top1": 0.4117647058823529,
+   "track_top3": 0.47058823529411764
+  },
+  "seen": {
+   "n": 154,
+   "top1": 0.35714285714285715,
+   "top3": 0.5064935064935064,
+   "track_top1": 0.5384615384615384,
+   "track_top3": 0.6153846153846154
+  }
+ }
+}
