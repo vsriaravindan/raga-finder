@@ -22,3 +22,7 @@ android/key.properties
 tools/.venv/
 artifacts/
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc
