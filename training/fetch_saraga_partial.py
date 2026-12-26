@@ -23,7 +23,7 @@ from pathlib import Path
 URL = "https://zenodo.org/api/records/4301737/files/saraga1.5_carnatic.zip/content"
 
 
-def curl_range(start: int, end: int, tries: int = 3, timeout: int = 600) -> bytes:
+def curl_range(start: int, end: int, tries: int = 4, timeout: int = 900) -> bytes:
     last = None
     for attempt in range(tries):
         try:
@@ -35,9 +35,12 @@ def curl_range(start: int, end: int, tries: int = 3, timeout: int = 600) -> byte
             if r.returncode == 0 and len(r.stdout) == end - start + 1:
                 return r.stdout
             last = (r.returncode, len(r.stdout), r.stderr[-120:])
+            if b"429" in r.stderr:
+                time.sleep(12 * (attempt + 1))
+                continue
         except Exception as e:  # noqa: BLE001
             last = repr(e)
-        time.sleep(1.5 * (attempt + 1))
+        time.sleep(2.0 * (attempt + 1))
     raise RuntimeError(f"range {start}-{end} failed: {last}")
 
 
@@ -124,12 +127,14 @@ def main():
         if out.exists() and out.stat().st_size == e["usize"]:
             return e["csize"], True, None
         try:
-            hdr = curl_range(e["lho"], e["lho"] + 29, timeout=60)
-            nlen, elen = struct.unpack("<HH", hdr[26:30])
+            # Single range request: local header + name + extra (<=256 bytes here) + data.
+            name_len = len(e["name"].encode("utf-8"))
+            buf = curl_range(e["lho"], e["lho"] + 30 + name_len + 256 + e["csize"] - 1)
+            nlen, elen = struct.unpack("<HH", buf[26:30])
             extra_len = 30 + nlen + elen
-            hdr2 = curl_range(e["lho"], e["lho"] + extra_len - 1, timeout=60)
-            start = e["lho"] + extra_len
-            raw = curl_range(start, start + e["csize"] - 1)
+            if extra_len + e["csize"] > len(buf):
+                buf = curl_range(e["lho"], e["lho"] + extra_len + e["csize"] - 1)
+            raw = buf[extra_len : extra_len + e["csize"]]
             if e["comp"] == 8:
                 data = zlib.decompress(raw, -15)
             elif e["comp"] == 0:
@@ -142,6 +147,8 @@ def main():
             tmp = out.with_suffix(out.suffix + ".part")
             tmp.write_bytes(data)
             tmp.replace(out)
+            if e["usize"] < 200_000:
+                time.sleep(0.15)  # be gentle on Zenodo for the many small metadata files
             return e["csize"], True, None
         except Exception as ex:  # noqa: BLE001
             return e["csize"], False, f"{type(ex).__name__}: {ex}"
@@ -165,15 +172,22 @@ def main():
                 )
                 if bad:
                     print("   last failure:", bad[-1], flush=True)
-    if bad:
-        print(f"retrying {len(bad)} failed members sequentially...", flush=True)
-        for name, _ in list(bad):
+    bad_names = [name for name, _ in bad]
+    for round_no in range(1, 4):
+        if not bad_names:
+            break
+        print(f"retry round {round_no}: {len(bad_names)} failed members, waiting 15s first...", flush=True)
+        time.sleep(15)
+        still = []
+        for name in bad_names:
             e = next(x for x in todo if x["name"] == name)
             _, success, err = fetch_one(e)
             if success:
                 ok += 1
             else:
+                still.append(name)
                 print("   still failed:", name, err, flush=True)
+        bad_names = still
     print(f"[partial] done: {ok}/{len(todo)} files in {time.time() - t0:.0f}s", flush=True)
 
 
