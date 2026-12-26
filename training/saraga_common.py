@@ -52,6 +52,15 @@ MANUAL_ALIASES = {
     "vagadeeswari": "vageeshwari",
     "senchurutti": "chenjurutti",
     "surati": "surutti",
+    "saurastram": "sowrashtram",
+    "jonpuri": "jaunpuri",
+    "sriranjani": "shreeranjani",
+    "purnacandrika": "poornachandrika",
+    "bhusavali": "bhooshavali",
+    "des": "desh",
+    "dhanasri": "dhanashree",
+    "sencurutti": "chenjurutti",
+    "kamavardanipantuvarali": "panthuvarali",
 }
 
 # Rows in our 13-column directional representation (S..N3, S').
